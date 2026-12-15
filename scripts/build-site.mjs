@@ -82,11 +82,12 @@ ${s.points.map((p) => `<li>${esc(p)}</li>`).join('\n')}
 
 const home = page(
   'Sickle',
-  'Pickleball in Rexburg. Find a partner nearby, challenge up, take the crown.',
+  'Sickle is the pickleball app for finding games, running it back, and keeping your record.',
   `<div class="hero">
 <img src="logo.png" alt="Sickle Pickle logo" width="900" height="604">
 <p class="tagline">Find a partner nearby. Challenge up. Take the crown.</p>
-<p class="muted">Doubles pickleball for Rexburg and BYU-Idaho: teams, challenges, scores both teams agree on, and a leaderboard for every court. Coming soon to iPhone and Android.</p>
+<p class="muted">Find games. Run it back. Sickle is the pickleball app for challenging anyone, singles or doubles, logging scores both sides agree on, and finding courts near you. Courts are loaded for Utah and Idaho, with more states on the way.</p>
+<p class="muted">Support: <a href="mailto:${legal.supportEmail}">${legal.supportEmail}</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
 </div>`,
 );
 

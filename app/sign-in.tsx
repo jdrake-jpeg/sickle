@@ -1,7 +1,7 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Logo } from '@/components/Logo';
 import { Body, Button, Field, Screen, Segmented } from '@/components/ui';
@@ -19,11 +19,20 @@ export default function SignInScreen() {
   const [mode, setMode] = useState<Mode>('sign_in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
 
+  // New accounts, Apple and Google all need the box checked. Logging back in with email does not.
+  const needAgree = () => {
+    if (agreed) return false;
+    setMessage({ text: 'Check the box to confirm you are 13 or older.', error: true });
+    return true;
+  };
+
   const submit = async () => {
     if (!supabase) return;
+    if (mode === 'sign_up' && needAgree()) return;
     setBusy(true);
     setMessage(null);
     const trimmed = email.trim();
@@ -44,7 +53,7 @@ export default function SignInScreen() {
   }, []);
 
   const apple = async () => {
-    if (busy) return;
+    if (busy || needAgree()) return;
     setBusy(true);
     setMessage(null);
     try {
@@ -57,6 +66,7 @@ export default function SignInScreen() {
   };
 
   const google = async () => {
+    if (busy || needAgree()) return;
     setBusy(true);
     setMessage(null);
     try {
@@ -78,6 +88,44 @@ export default function SignInScreen() {
           Find a partner nearby. Challenge up. Take the crown.
         </Body>
       </View>
+
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: agreed }}
+        onPress={() => {
+          setAgreed(!agreed);
+          setMessage(null);
+        }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 }}>
+        <View
+          style={{
+            width: 26,
+            height: 26,
+            borderRadius: 7,
+            borderWidth: 2,
+            borderColor: agreed ? colors.inverse : colors.borderStrong,
+            backgroundColor: agreed ? colors.inverse : 'transparent',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+          {agreed ? (
+            <Body weight="bold" style={{ color: colors.surface, fontSize: 16, lineHeight: 18 }}>
+              ✓
+            </Body>
+          ) : null}
+        </View>
+        <Body size={13} tone="muted" style={{ flex: 1 }}>
+          I am 13 or older and agree to the{' '}
+          <Link href="/terms" style={{ color: colors.text, textDecorationLine: 'underline' }}>
+            Terms
+          </Link>{' '}
+          and{' '}
+          <Link href="/privacy" style={{ color: colors.text, textDecorationLine: 'underline' }}>
+            Privacy Policy
+          </Link>
+          .
+        </Body>
+      </Pressable>
 
       {appleAvailable ? (
         <AppleAuthentication.AppleAuthenticationButton
@@ -135,17 +183,6 @@ export default function SignInScreen() {
           setMessage(null);
         }}
       />
-      <Body size={13} tone="muted" style={{ textAlign: 'center' }}>
-        By continuing you agree to the{' '}
-        <Link href="/terms" style={{ color: colors.text, textDecorationLine: 'underline' }}>
-          Terms
-        </Link>{' '}
-        and{' '}
-        <Link href="/privacy" style={{ color: colors.text, textDecorationLine: 'underline' }}>
-          Privacy Policy
-        </Link>
-        .
-      </Body>
     </Screen>
   );
 }

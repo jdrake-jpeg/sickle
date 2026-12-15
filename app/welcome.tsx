@@ -22,7 +22,7 @@ export default function WelcomeScreen() {
         <Logo width={Math.min(width - 48, 340)} />
         <Display size={32}>WELCOME TO SICKLE</Display>
         <Body tone="muted" style={{ textAlign: 'center' }}>
-          Pickleball for college players in Utah and Idaho. Find a game, run it back, and climb your court. Here is how to get going.
+          Pickleball for everyone. Find a game, run it back, and climb your court. Here is how to get going.
         </Body>
       </View>
 
